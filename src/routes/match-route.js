@@ -32,7 +32,7 @@ matchesRouter.get("/", async (req, res) => {
 
     res.json({ data });
   } catch (e) {
-    res.status(500).json({ error: "Failed to list matches." });
+    res.status(500).json({ error: "Failed to get matches." });
   }
 });
 
@@ -64,8 +64,6 @@ matchesRouter.post("/", async (req, res) => {
 
     res.status(201).json({ data: event });
   } catch (e) {
-    res
-      .status(500)
-      .json({ error: "Failed to create match.", details: JSON.stringify(e) });
+    res.status(500).json({ error: "Failed to create match." });
   }
 });
