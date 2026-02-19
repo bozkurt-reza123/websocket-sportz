@@ -8,11 +8,11 @@ import { getMatchStatus } from "../utils/match-status.js";
 import { db } from "../db/db.js";
 import { desc } from "drizzle-orm";
 
-export const matchesRouter = Router();
+export const matchRouter = Router();
 
 const MAX_LIMIT = 100;
 
-matchesRouter.get("/", async (req, res) => {
+matchRouter.get("/", async (req, res) => {
   const parsed = listMatchesQuerySchema.safeParse(req.query);
 
   if (!parsed.success) {
@@ -32,11 +32,11 @@ matchesRouter.get("/", async (req, res) => {
 
     res.json({ data });
   } catch (e) {
-    res.status(500).json({ error: "Failed to get matches." });
+    res.status(500).json({ error: "Failed to list matches." });
   }
 });
 
-matchesRouter.post("/", async (req, res) => {
+matchRouter.post("/", async (req, res) => {
   const parsed = createMatchSchema.safeParse(req.body);
 
   if (!parsed.success) {
@@ -62,8 +62,14 @@ matchesRouter.post("/", async (req, res) => {
       })
       .returning();
 
+    if (res.app.locals.broadcastMatchCreated) {
+      res.app.locals.broadcastMatchCreated(event);
+    }
+
     res.status(201).json({ data: event });
   } catch (e) {
-    res.status(500).json({ error: "Failed to create match." });
+    res
+      .status(500)
+      .json({ error: "Failed to create match.", details: JSON.stringify(e) });
   }
 });
